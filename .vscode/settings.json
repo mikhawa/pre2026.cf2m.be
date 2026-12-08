@@ -1,0 +1,9 @@
+{
+    "terminal.integrated.profiles.windows": {
+        "PowerShell CF2m": {
+            "source": "PowerShell",
+            "args": ["-NoExit", "-ExecutionPolicy", "Bypass", "-Command", ". '${workspaceFolder}\\alias.ps1'"]
+        }
+    },
+    "terminal.integrated.defaultProfile.windows": "PowerShell CF2m"
+}

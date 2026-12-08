@@ -28,6 +28,8 @@ Site de création du site du **Centre de Formation CF2m**, développé en `Symfo
 | Mailpit       | http://localhost:8025 | Boîte mail de test SMTP      |
 | BDD (MariaDB) | localhost:3307        | Connexion directe (non HTTP) |
 
+Ports par défaut, modifiables par poste via `NGINX_PORT`, `VITE_PORT`, `DB_PORT`, `PMA_PORT`, `MAILPIT_UI_PORT` et `MAILPIT_SMTP_PORT` — voir [docs/devops/docker-setup.md](docs/devops/docker-setup.md).
+
 #### URL du serveur des raccourcis de développement :
 - [Tous les raccourcis de développement](RACCOURCIS.md)
 - Raccourcis de base **Git** : `gs` (status), `ga` (add), `gc` (commit), `gps` (push), `gpu` (pull)
