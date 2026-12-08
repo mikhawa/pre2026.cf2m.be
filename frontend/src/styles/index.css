@@ -59,11 +59,54 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* Défilé vertical des travaux (Hero formation) : la durée règle la vitesse */
+  --animate-defile-vertical: defile-vertical 40s linear infinite;
+  @keyframes defile-vertical {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  /* Bouton « Faire l'auto-évaluation » : anneaux qui pulsent autour du bouton (balise) */
+  --animate-balise: balise 2s ease-out infinite;
+  @keyframes balise {
+    0% {
+      opacity: 0.8;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.2, 1.5);
+    }
+  }
+
+  /* Bouton « Faire l'auto-évaluation » : particules projetées au clic (--dx / --dy en inline) */
+  --animate-eclat: eclat 0.6s ease-out forwards;
+  @keyframes eclat {
+    from {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0);
+    }
+  }
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  /* Tailwind 4 ne met plus cursor: pointer sur les boutons : on le rétablit partout */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 
   html {

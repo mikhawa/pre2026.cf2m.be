@@ -2,8 +2,8 @@ import { CheckIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { fadeInUp, staggerContainer } from "../../lib/animations";
 
-// Processus identique pour toutes les formations : contenu statique, non géré par le backend
-const etapes = [
+// Étapes par défaut, quand la formation n'a pas ses propres étapes d'admission en base
+const ETAPES_PAR_DEFAUT = [
   {
     titre: "Séance d'information",
     description:
@@ -26,8 +26,12 @@ const etapes = [
   },
 ];
 
-export const RecrutementSection = ({ accent }) => {
+export const RecrutementSection = ({ formation, accent }) => {
   const couleurs = ["#111827", accent.primary, "#f59e0b", "#059669"];
+  const etapes =
+    formation.admissionEtapes.length > 0
+      ? formation.admissionEtapes
+      : ETAPES_PAR_DEFAUT;
   return (
     <section className="py-24 lg:py-32 bg-white border-y border-[#f3f4f6]">
       <div className="container mx-auto px-6 md:px-12">
@@ -47,7 +51,7 @@ export const RecrutementSection = ({ accent }) => {
               color: accent.primary,
             }}
           >
-            Processus d'admission
+            {/* Processus d'admission */}
           </motion.span>
           <motion.h2
             variants={fadeInUp}
@@ -66,7 +70,8 @@ export const RecrutementSection = ({ accent }) => {
             variants={fadeInUp}
             className="text-lg text-[#6b7280] font-medium leading-relaxed"
           >
-            4 étapes claires pour valider votre candidature avant la rentrée.
+            {formation.admissionDescription ??
+              `${etapes.length} étapes claires pour valider votre candidature avant la rentrée.`}
           </motion.p>
         </motion.div>
         <div className="relative">
@@ -96,7 +101,7 @@ export const RecrutementSection = ({ accent }) => {
                   <div
                     className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-5 font-heading font-black text-lg text-white shadow-[0_0_0_6px_white]"
                     style={{
-                      background: couleurs[index],
+                      background: couleurs[index % couleurs.length],
                     }}
                   >
                     {derniere ? (
@@ -108,14 +113,21 @@ export const RecrutementSection = ({ accent }) => {
                   <h3 className="font-heading text-lg font-bold text-[#111827] mb-2">
                     {etape.titre}
                   </h3>
-                  <p className="text-[#6b7280] font-medium leading-relaxed">
-                    {etape.description}
-                  </p>
+                  {etape.description && (
+                    <p className="text-[#6b7280] font-medium leading-relaxed">
+                      {etape.description}
+                    </p>
+                  )}
                 </motion.li>
               );
             })}
           </motion.ol>
         </div>
+        {formation.admissionNote && (
+          <p className="text-center text-sm text-[#9ca3af] font-medium mt-8">
+            {formation.admissionNote}
+          </p>
+        )}
       </div>
     </section>
   );

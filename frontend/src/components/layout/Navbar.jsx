@@ -42,7 +42,8 @@ export const Navbar = () => {
   return (
     <>
       <header
-        className={`fixed top-0 w-full z-50 transition-all duration-500 h-[88px] flex items-center ${isScrolled ? "bg-[#FDFBF7]/95 backdrop-blur-md shadow-sm border-b border-[#016baf]/10 py-0" : "bg-transparent py-4"}`}
+        /* Barre flottante façon studio.design : fond transparent, seul le flou détache la barre du contenu */
+        className="fixed top-5 inset-x-2.5 md:inset-x-5 z-50 h-[72px] flex items-center rounded bg-transparent backdrop-blur-[50px]"
       >
         <div className="container mx-auto px-6 md:px-12 flex items-center justify-between h-full">
           <Link to="/" className="flex items-center gap-2.5 relative z-50">

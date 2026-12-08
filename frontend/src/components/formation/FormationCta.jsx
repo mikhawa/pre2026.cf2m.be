@@ -29,13 +29,13 @@ export const FormationCta = ({ formation, accent, onNotify, onInfoSession }) => 
             {formation.prochaineSession && (
               <div className="inline-flex items-center gap-2 bg-white/10 text-white text-xs font-bold px-4 py-2 rounded-full uppercase tracking-wider mb-8 backdrop-blur-sm border border-white/20">
                 <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
-                Prochaine session : {formation.prochaineSession}
+                FORMATION CRÉATIVE : {formation.prochaineSession}
               </div>
             )}
             <h2 className="font-heading text-4xl md:text-6xl font-bold tracking-tight mb-8 leading-tight">
-              Prêt·e à vous
+              Et si vos idées
               <br />
-              lancer ?
+              prenaient vie ?
             </h2>
             <button
               type="button"

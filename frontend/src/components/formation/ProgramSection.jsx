@@ -3,26 +3,55 @@ import { useRef, useState } from "react";
 import { Icone } from "../../lib/icones";
 import { fadeInUp, staggerContainer } from "../../lib/animations";
 
-// Couleur des piliers mis en avant (module IA…), commune à toutes les formations
+// Couleur des volets mis en avant (module IA…), commune à toutes les formations
 const AMBRE = "#f59e0b";
 
+// Rayures affichées tant qu'aucune photo n'est téléversée pour le volet
+const RAYURES =
+  "repeating-linear-gradient(135deg, #eef1f6 0 14px, #e5e9f0 14px 28px)";
+
+/** Photo du volet (téléversée dans EasyAdmin) ; bloc à rayures si absente ou introuvable. */
+const PhotoVolet = ({ volet }) => {
+  const [erreur, setErreur] = useState(false);
+  if (!volet.imageUrl || erreur) {
+    return (
+      <div
+        aria-hidden="true"
+        className="min-h-64 flex-1 rounded-2xl"
+        style={{
+          background: RAYURES,
+        }}
+      />
+    );
+  }
+  return (
+    <img
+      src={volet.imageUrl}
+      alt={volet.titre}
+      loading="lazy"
+      onError={() => setErreur(true)}
+      className="w-full min-h-64 flex-1 object-cover rounded-2xl"
+    />
+  );
+};
+
 export const ProgramSection = ({ formation, accent }) => {
-  const { piliers } = formation;
+  const { volets } = formation;
   const [actif, setActif] = useState(0);
   const onglets = useRef([]);
-  if (piliers.length === 0) {
+  if (volets.length === 0) {
     return null;
   }
-  const pilier = piliers[Math.min(actif, piliers.length - 1)];
-  const couleurPilier = pilier.misEnAvant ? AMBRE : accent.primary;
+  const volet = volets[Math.min(actif, volets.length - 1)];
+  const couleurVolet = volet.misEnAvant ? AMBRE : accent.primary;
 
   // Navigation clavier des onglets (motif ARIA « tabs ») : flèches, Début, Fin
   const surTouche = (event) => {
     const cibles = {
-      ArrowRight: (actif + 1) % piliers.length,
-      ArrowLeft: (actif - 1 + piliers.length) % piliers.length,
+      ArrowRight: (actif + 1) % volets.length,
+      ArrowLeft: (actif - 1 + volets.length) % volets.length,
       Home: 0,
-      End: piliers.length - 1,
+      End: volets.length - 1,
     };
     if (!(event.key in cibles)) {
       return;
@@ -51,7 +80,7 @@ export const ProgramSection = ({ formation, accent }) => {
               color: accent.primary,
             }}
           >
-            Cursus complet
+            {/* Cursus complet */}
           </motion.span>
           <motion.h2
             variants={fadeInUp}
@@ -63,24 +92,24 @@ export const ProgramSection = ({ formation, accent }) => {
                 color: accent.primary,
               }}
             >
-              {piliers.length} pilier{piliers.length > 1 ? "s" : ""}
+              {volets.length} volet{volets.length > 1 ? "s" : ""}
             </span>
           </motion.h2>
           <motion.p
             variants={fadeInUp}
             className="text-lg text-[#6b7280] font-medium leading-relaxed"
           >
-            Une formation pratique articulée autour de projets réels et
-            d'outils professionnels.
+            {formation.programmeDescription ??
+              "Une formation pratique articulée autour de projets réels et d'outils professionnels."}
           </motion.p>
         </motion.div>
         <div
           role="tablist"
-          aria-label="Piliers du programme"
+          aria-label="Volets du programme"
           className="flex flex-wrap justify-center gap-3 mb-8"
           onKeyDown={surTouche}
         >
-          {piliers.map((p, index) => {
+          {volets.map((p, index) => {
             const selectionne = index === actif;
             const couleur = p.misEnAvant ? AMBRE : accent.primary;
             return (
@@ -91,9 +120,9 @@ export const ProgramSection = ({ formation, accent }) => {
                 }}
                 type="button"
                 role="tab"
-                id={`onglet-pilier-${index}`}
+                id={`onglet-volet-${index}`}
                 aria-selected={selectionne}
-                aria-controls="panneau-pilier"
+                aria-controls="panneau-volet"
                 tabIndex={selectionne ? 0 : -1}
                 onClick={() => setActif(index)}
                 className="px-5 py-3 rounded-full text-sm font-bold border-2 transition-all inline-flex items-center gap-2"
@@ -119,8 +148,8 @@ export const ProgramSection = ({ formation, accent }) => {
         </div>
         <div
           role="tabpanel"
-          id="panneau-pilier"
-          aria-labelledby={`onglet-pilier-${actif}`}
+          id="panneau-volet"
+          aria-labelledby={`onglet-volet-${actif}`}
           tabIndex={0}
           className="bg-white rounded-[2rem] border border-[#e5e7eb] shadow-sm p-8 lg:p-12 min-h-[320px]"
         >
@@ -142,81 +171,138 @@ export const ProgramSection = ({ formation, accent }) => {
               transition={{
                 duration: 0.25,
               }}
-              className="space-y-6"
             >
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <h3 className="font-heading text-2xl lg:text-3xl font-bold text-[#111827] tracking-tight flex items-center gap-3">
-                  {pilier.icone && (
-                    <span
-                      className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
-                      style={{
-                        color: couleurPilier,
-                        background: `${couleurPilier}1a`,
-                      }}
-                    >
-                      <Icone nom={pilier.icone} className="w-6 h-6" />
-                    </span>
-                  )}
-                  Pilier {actif + 1} : {pilier.titre}
-                </h3>
-                {pilier.badge && (
-                  <span
-                    className="text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full text-white"
-                    style={{
-                      background: couleurPilier,
-                    }}
-                  >
-                    {pilier.badge}
-                  </span>
-                )}
-              </div>
-              {pilier.description && (
-                <p className="text-lg text-[#6b7280] font-medium leading-relaxed max-w-3xl">
-                  {pilier.description}
-                </p>
-              )}
-              {pilier.elements.length > 0 && (
-                <ul className="grid md:grid-cols-2 gap-4 pt-2">
-                  {pilier.elements.map((element) => (
-                    <li
-                      key={element.titre}
-                      className="bg-[#FDFBF7] rounded-2xl border p-6"
-                      style={{
-                        borderColor: pilier.misEnAvant
-                          ? `${AMBRE}4d`
-                          : "#e5e7eb",
-                      }}
-                    >
-                      {element.etiquette && (
+              <div className="grid lg:grid-cols-[1.4fr_1fr] gap-8 lg:gap-10 items-stretch">
+                <div className="space-y-6 min-w-0">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <h3 className="font-heading text-2xl lg:text-3xl font-bold text-[#111827] tracking-tight flex items-center gap-3">
+                      {volet.icone && (
                         <span
-                          className="text-xs font-bold uppercase tracking-wider block mb-1"
+                          className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
                           style={{
-                            color: couleurPilier,
+                            color: couleurVolet,
+                            background: `${couleurVolet}1a`,
                           }}
                         >
-                          {element.etiquette}
+                          <Icone nom={volet.icone} className="w-6 h-6" />
                         </span>
                       )}
-                      <h4 className="font-heading text-lg font-bold text-[#111827] mb-2 flex items-center gap-2">
-                        {element.icone && (
-                          <Icone
-                            nom={element.icone}
-                            className="w-5 h-5 shrink-0"
+                      Volet {actif + 1} : {volet.titre}
+                    </h3>
+                    {volet.badge && (
+                      <span
+                        className="text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full text-white"
+                        style={{
+                          background: couleurVolet,
+                        }}
+                      >
+                        {volet.badge}
+                      </span>
+                    )}
+                  </div>
+                  {volet.description && (
+                    <p className="text-lg text-[#6b7280] font-medium leading-relaxed">
+                      {volet.description}
+                    </p>
+                  )}
+                  {volet.elements.length > 0 && (
+                    <ul className="grid md:grid-cols-2 gap-4 pt-2">
+                      {volet.elements.map((element, index) => (
+                        <li
+                          key={element.titre}
+                          className="bg-[#FDFBF7] rounded-2xl border p-6"
+                          style={{
+                            borderColor: volet.misEnAvant
+                              ? `${AMBRE}4d`
+                              : "#e5e7eb",
+                          }}
+                        >
+                          {/* Étiquette saisie en priorité, sinon numéro « 01 », « 02 »… */}
+                          <span
+                            className="text-xs font-bold uppercase tracking-wider block mb-1"
                             style={{
-                              color: couleurPilier,
+                              color: couleurVolet,
                             }}
-                          />
-                        )}
-                        {element.titre}
+                          >
+                            {element.etiquette || String(index + 1).padStart(2, "0")}
+                          </span>
+                          <h4 className="font-heading text-lg font-bold text-[#111827] mb-2 flex items-center gap-2">
+                            {element.icone && (
+                              <Icone
+                                nom={element.icone}
+                                className="w-5 h-5 shrink-0"
+                                style={{
+                                  color: couleurVolet,
+                                }}
+                              />
+                            )}
+                            {element.titre}
+                          </h4>
+                          {element.description && (
+                            <p className="text-[#6b7280] font-medium leading-relaxed">
+                              {element.description}
+                            </p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                {/* Colonne droite : photo, puis matières sous la photo */}
+                <div className="flex flex-col gap-6 min-w-0">
+                  <PhotoVolet key={volet.imageUrl ?? actif} volet={volet} />
+                  {volet.matieres.length > 0 && (
+                    <section className="rounded-2xl border border-[#e5e7eb] bg-[#FDFBF7] p-6">
+                      <h4
+                        className="font-heading text-lg font-bold mb-4"
+                        style={{
+                          color: couleurVolet,
+                        }}
+                      >
+                        Cours généraux et matières
                       </h4>
-                      {element.description && (
-                        <p className="text-[#6b7280] font-medium leading-relaxed">
-                          {element.description}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                      <ul className="flex flex-wrap gap-2">
+                        {volet.matieres.map((matiere) => (
+                          <li
+                            key={matiere}
+                            className="text-sm font-semibold text-[#374151] bg-white border border-[#e5e7eb] rounded-lg px-3 py-2"
+                          >
+                            {matiere}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                </div>
+              </div>
+              {volet.logiciels.length > 0 && (
+                <section className="mt-10 rounded-2xl border border-[#e5e7eb] bg-[#FDFBF7] p-6 lg:p-8">
+                  <h4
+                    className="font-heading text-lg font-bold mb-4"
+                    style={{
+                      color: couleurVolet,
+                    }}
+                  >
+                    Logiciels et outils
+                  </h4>
+                  <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {volet.logiciels.map((logiciel) => (
+                      <li
+                        key={logiciel.nom}
+                        className="bg-white border border-[#e5e7eb] rounded-xl px-5 py-4"
+                      >
+                        <span className="font-bold text-[#111827]">
+                          {logiciel.nom}
+                        </span>
+                        {logiciel.description && (
+                          <p className="text-sm text-[#6b7280] font-medium mt-1">
+                            {logiciel.description}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               )}
             </motion.div>
           </AnimatePresence>

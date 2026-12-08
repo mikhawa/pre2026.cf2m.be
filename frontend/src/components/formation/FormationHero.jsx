@@ -6,6 +6,7 @@ import {
   EuroIcon,
   MapPinIcon,
   PhoneIcon,
+  SparklesIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { Icone } from "../../lib/icones";
@@ -15,6 +16,7 @@ import {
   getCtaLabel,
 } from "../../lib/formation";
 import { fadeInUp, staggerContainer } from "../../lib/animations";
+import { DefileTravaux } from "./DefileTravaux";
 
 const Badge = ({ children, className = "", style }) => (
   <span
@@ -43,6 +45,8 @@ const EncadreConditions = ({ formation, accent }) => {
       icon: <EuroIcon className="w-4 h-4" />,
       label: "Coût",
       value: formation.cout,
+      // majuscules: true,
+      classeValeur: "uppercase text-[#059669]"
     },
   ].filter((ligne) => ligne.value);
 
@@ -104,7 +108,7 @@ const EncadreConditions = ({ formation, accent }) => {
                 {ligne.icon}
                 {ligne.label}
               </dt>
-              <dd className="font-bold text-[#111827] text-right">
+              <dd className={`font-bold text-right ${ligne.classeValeur ?? "text-[#111827]"}`}>
                 {ligne.value}
               </dd>
             </div>
@@ -127,17 +131,20 @@ const EncadreConditions = ({ formation, accent }) => {
 
 export const FormationHero = ({ formation, accent, onNotify, onInfoSession }) => {
   const estOuverte = estEnRecrutement(formation);
-  const { debut, dernierMot } = decouperTitre(formation.titre);
+  const { debut, dernierMot } = decouperTitre(
+    formation.titre,
+    formation.titreMotsAccent,
+  );
   return (
-    <section className="bg-[#FDFBF7] pt-32 pb-24 overflow-hidden relative">
+    <section className="bg-[#FDFBF7] pt-32 pb-24 overflow-hidden relative lg:min-h-svh lg:flex lg:items-center">
       <div
         className="absolute top-0 right-0 w-[800px] h-[800px] rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none opacity-[0.08]"
         style={{
           background: accent.primary,
         }}
       />
-      <div className="container mx-auto px-6 md:px-12 relative z-10">
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <div className="container mx-auto px-6 md:px-12 relative z-10 lg:self-stretch lg:flex">
+        <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start lg:items-center w-full">
           <motion.div
             className="lg:col-span-7 space-y-8"
             initial="hidden"
@@ -160,7 +167,7 @@ export const FormationHero = ({ formation, accent, onNotify, onInfoSession }) =>
                 />
                 {estOuverte ? "Recrutement en cours" : "Complet"}
               </Badge>
-              {formation.prochaineSession && (
+              {/* {formation.prochaineSession && (
                 <Badge
                   className="text-white"
                   style={{
@@ -170,7 +177,7 @@ export const FormationHero = ({ formation, accent, onNotify, onInfoSession }) =>
                   <CalendarCheckIcon className="w-3.5 h-3.5" aria-hidden="true" />
                   Session {formation.prochaineSession}
                 </Badge>
-              )}
+              )} */}
               <Badge className="bg-[#059669] text-white">100% Gratuite</Badge>
               {formation.modalite && (
                 <Badge className="bg-[#f3f4f6] text-[#4b5563]">
@@ -196,13 +203,58 @@ export const FormationHero = ({ formation, accent, onNotify, onInfoSession }) =>
                 {dernierMot}
               </span>
             </motion.h1>
+            {formation.accroche && (
+              <motion.p
+                variants={fadeInUp}
+                className="font-heading text-2xl md:text-3xl font-bold text-[#111827] tracking-tight leading-snug !mb-3"
+              >
+                {formation.accroche}
+              </motion.p>
+            )}
             {formation.descriptionCourte && (
               <motion.p
                 variants={fadeInUp}
-                className="text-xl md:text-2xl text-[#4b5563] leading-relaxed font-medium"
+                // Avec une accroche, la description passe en texte courant sous celle-ci
+                className={
+                  formation.accroche
+                    ? "!mt-0 text-lg text-[#4b5563] leading-relaxed font-medium"
+                    : "text-xl md:text-2xl text-[#4b5563] leading-relaxed font-medium"
+                }
               >
                 {formation.descriptionCourte}
               </motion.p>
+            )}
+            {(formation.bandeauTitre || formation.bandeauTexte) && (
+              <motion.div
+                variants={fadeInUp}
+                className="flex items-start gap-4 border-l-4 rounded-r-2xl px-5 py-4"
+                style={{
+                  borderLeftColor: accent.primary,
+                  background: `${accent.primary}0d`,
+                }}
+              >
+                <SparklesIcon
+                  className="w-6 h-6 shrink-0 mt-0.5"
+                  style={{
+                    color: accent.primary,
+                  }}
+                  aria-hidden="true"
+                />
+                <p className="text-[#374151] font-medium leading-relaxed">
+                  {formation.bandeauTitre && (
+                    <strong
+                      className="font-bold"
+                      style={{
+                        color: accent.primary,
+                      }}
+                    >
+                      {formation.bandeauTitre}
+                    </strong>
+                  )}
+                  {formation.bandeauTitre && formation.bandeauTexte && " "}
+                  {formation.bandeauTexte}
+                </p>
+              </motion.div>
             )}
             {formation.pointsForts.length > 0 && (
               <motion.ul
@@ -235,7 +287,10 @@ export const FormationHero = ({ formation, accent, onNotify, onInfoSession }) =>
                 ))}
               </motion.ul>
             )}
-            <motion.div variants={fadeInUp} className="pt-2">
+            <motion.div
+              variants={fadeInUp}
+              className="pt-2 flex flex-wrap items-center gap-x-8 gap-y-4"
+            >
               <button
                 type="button"
                 onClick={estOuverte ? onInfoSession : onNotify}
@@ -246,10 +301,22 @@ export const FormationHero = ({ formation, accent, onNotify, onInfoSession }) =>
               >
                 {getCtaLabel(estOuverte)}
               </button>
+              {formation.volets.length > 0 && (
+                <a
+                  href="#programme"
+                  className="font-semibold text-lg underline underline-offset-4 hover:opacity-80 transition-opacity"
+                  style={{
+                    color: accent.primary,
+                  }}
+                >
+                  Voir les {formation.volets.length} volet
+                  {formation.volets.length > 1 ? "s" : ""} de la formation ↓
+                </a>
+              )}
             </motion.div>
           </motion.div>
           <motion.div
-            className="lg:col-span-5"
+            className="lg:col-span-5 relative lg:self-stretch lg:flex lg:flex-col lg:justify-center"
             initial={{
               opacity: 0,
               x: 20,
@@ -263,7 +330,12 @@ export const FormationHero = ({ formation, accent, onNotify, onInfoSession }) =>
               delay: 0.2,
             }}
           >
-            <EncadreConditions formation={formation} accent={accent} />
+            {/* <DefileTravaux className="hidden lg:block absolute inset-x-0 -top-32 -bottom-24" /> */}
+            <DefileTravaux className="hidden lg:block absolute inset-x-0" />
+
+            <div className="relative z-10">
+              {/* <EncadreConditions formation={formation} accent={accent} /> */}
+            </div>
           </motion.div>
         </div>
       </div>

@@ -4,14 +4,21 @@ export const ACCENT_PAR_DEFAUT = "#016baf";
 export const estEnRecrutement = (formation) =>
   formation.statut === "recruiting";
 
-export const getCtaLabel = (estOuverte) =>
-  estOuverte ? "Prochaine étape : séance d'info" : "Être prévenu·e";
+// Même libellé que la formation soit en recrutement ou non (seule l'action du clic change)
+export const getCtaLabel = () => "Participer à une séance d’information";
 
-/** Sépare le titre en deux : le dernier mot est affiché en couleur d'accent. */
-export const decouperTitre = (titre) => {
+/**
+ * Sépare le titre en deux : les `nbMotsAccent` derniers mots (1 par défaut) sont affichés en couleur d'accent.
+ * Exemple : decouperTitre("Web Developer Full Stack", 2) → « Web Developer » + « Full Stack ».
+ */
+export const decouperTitre = (titre, nbMotsAccent = 1) => {
   const mots = titre.trim().split(/\s+/);
-  if (mots.length < 2) {
+  const nb = Math.max(1, nbMotsAccent ?? 1);
+  if (mots.length <= nb) {
     return { debut: "", dernierMot: titre };
   }
-  return { debut: mots.slice(0, -1).join(" "), dernierMot: mots.at(-1) };
+  return {
+    debut: mots.slice(0, -nb).join(" "),
+    dernierMot: mots.slice(-nb).join(" "),
+  };
 };

@@ -56,20 +56,20 @@ export const AutoEvaluationSection = ({ formation, accent }) => {
                 color: accent.primary,
               }}
             >
-              Test d'adéquation
+              {/* Test d'adéquation */}
             </motion.span>
             <motion.h2
               variants={fadeInUp}
               className="font-heading text-3xl md:text-4xl font-bold text-[#111827] tracking-tight mb-4"
             >
-              Ce profil vous ressemble-t-il ?
+              Est-ce que cette formation pourrait vous plaire ?
             </motion.h2>
             <motion.p
               variants={fadeInUp}
               className="text-[#6b7280] font-medium"
             >
-              Cochez les affirmations qui vous correspondent pour tester votre
-              affinité avec la formation.
+              {formation.autoEvaluationDescription ??
+                "Cochez les affirmations qui vous correspondent pour tester votre affinité avec la formation."}
             </motion.p>
           </div>
           <motion.fieldset variants={fadeInUp} className="space-y-3">

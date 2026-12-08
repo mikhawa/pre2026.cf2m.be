@@ -102,7 +102,7 @@ export function FormationPage() {
       <MetierSection formation={formation} accent={accent} />
       <ProgramSection formation={formation} accent={accent} />
       <AutoEvaluationSection formation={formation} accent={accent} />
-      <RecrutementSection accent={accent} />
+      <RecrutementSection formation={formation} accent={accent} />
       <OrganisationSection formation={formation} accent={accent} />
       <FormationCta
         formation={formation}

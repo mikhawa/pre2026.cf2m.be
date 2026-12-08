@@ -10,77 +10,25 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import { Link } from "react-router";
+import { listerFormations } from "../../api/formations";
+import { useApi } from "../../hooks/useApi";
 import { fadeInUp, staggerContainer } from "../../lib/animations";
+import { ACCENT_PAR_DEFAUT, estEnRecrutement } from "../../lib/formation";
+
+// Icône par formation ; une formation sans icône affiche son logo ou son initiale
+const ICONES = {
+  "developpeur-web": CodeIcon,
+  "digital-designer": PaintbrushIcon,
+  "technicien-reseaux": ServerIcon,
+  "animateur-multimedia": MessageSquareIcon,
+  "cheques-tic": CircleCheckBigIcon,
+  "aventure-digitale": MousePointer2Icon,
+};
 
 export const FormationsSection = ({ onNotify, onInfoSession }) => {
-  const formations = [
-    {
-      slug: "developpeur-web",
-      title: "Web Developer",
-      desc: "Codez des applications web dynamiques, du front-end au back-end.",
-      badge: "COMPLET",
-      isOpen: false,
-      icon: <CodeIcon className="w-8 h-8" />,
-      accent: "from-[#016baf] to-[#0284c7]",
-      accentLight: "bg-[#016baf]/10 text-[#016baf]",
-      meta: ["Prochaine session : Sept. 2026", "12 mois"],
-    },
-    {
-      slug: "digital-designer",
-      title: "Digital Designer",
-      desc: "Concevez des interfaces utilisateur et des visuels numériques percutants.",
-      badge: "COMPLET",
-      isOpen: false,
-      icon: <PaintbrushIcon className="w-8 h-8" />,
-      accent: "from-[#059669] to-[#10b981]",
-      accentLight: "bg-[#059669]/10 text-[#059669]",
-      meta: ["Prochaine session : Oct. 2026", "13 mois"],
-    },
-    {
-      slug: "technicien-reseaux",
-      title: "Tech PC & Réseaux",
-      desc: "Installez, configurez et sécurisez ordinateurs et infrastructures réseaux.",
-      badge: "COMPLET",
-      isOpen: false,
-      icon: <ServerIcon className="w-8 h-8" />,
-      accent: "from-[#6366f1] to-[#818cf8]",
-      accentLight: "bg-[#6366f1]/10 text-[#6366f1]",
-      meta: ["Prochaine session : Mai 2026", "9 mois"],
-    },
-    {
-      slug: "animateur-multimedia",
-      title: "Animateur Digital",
-      desc: "Accompagnez les publics dans l'utilisation des outils numériques.",
-      badge: "SÉANCES OUVERTES",
-      isOpen: true,
-      icon: <MessageSquareIcon className="w-8 h-8" />,
-      accent: "from-[#f43f5e] to-[#fb7185]",
-      accentLight: "bg-[#f43f5e]/10 text-[#f43f5e]",
-      meta: ["Sélection : Avril 2026", "10 mois"],
-    },
-    {
-      slug: "cheques-tic",
-      title: "Chèques TIC",
-      desc: "Validez vos compétences numériques de base rapidement.",
-      badge: "INSCRIPTIONS EN CONTINU",
-      isOpen: true,
-      icon: <CircleCheckBigIcon className="w-8 h-8" />,
-      accent: "from-[#8b5cf6] to-[#a78bfa]",
-      accentLight: "bg-[#8b5cf6]/10 text-[#8b5cf6]",
-      meta: ["Inscriptions en continu", "Court terme"],
-    },
-    {
-      slug: "aventure-digitale",
-      title: "Aventure Digitale",
-      desc: "Découvrez les métiers de l'informatique pour choisir votre voie.",
-      badge: "INSCRIPTIONS EN CONTINU",
-      isOpen: true,
-      icon: <MousePointer2Icon className="w-8 h-8" />,
-      accent: "from-[#0ea5e9] to-[#38bdf8]",
-      accentLight: "bg-[#0ea5e9]/10 text-[#0ea5e9]",
-      meta: ["Inscriptions en continu", "6 semaines"],
-    },
-  ];
+  // Formations visibles (publiées ou en recrutement), déjà triées par l'API
+  const { donnees, erreur } = useApi((signal) => listerFormations({ signal }), []);
+  const formations = donnees ?? [];
   return (
     <section
       id="formations"
@@ -119,81 +67,111 @@ export const FormationsSection = ({ onNotify, onInfoSession }) => {
           }}
           variants={staggerContainer}
         >
-          {formations.map((r) => (
-            <motion.div key={r.slug} variants={fadeInUp}>
-              <Link
-                to={`/formations/${r.slug}`}
-                className="block bg-white rounded-3xl h-full transition-all duration-300 group relative overflow-hidden flex flex-col hover:shadow-xl hover:shadow-[#016baf]/10 hover:-translate-y-1"
-              >
-                <div
-                  className={`bg-gradient-to-r ${r.accent} px-8 pt-7 pb-10 relative`}
+          {formations.map((formation) => {
+            const couleur = formation.couleurPrincipale ?? ACCENT_PAR_DEFAUT;
+            const enRecrutement = estEnRecrutement(formation);
+            const Icone = ICONES[formation.slug];
+            const infos = [
+              formation.prochaineSession && {
+                icone: CalendarIcon,
+                texte: `Prochaine session : ${formation.prochaineSession}`,
+              },
+              formation.duree && { icone: ClockIcon, texte: formation.duree },
+            ].filter(Boolean);
+            return (
+              <motion.div key={formation.slug} variants={fadeInUp}>
+                <Link
+                  to={`/formations/${formation.slug}`}
+                  className="block bg-white rounded-3xl h-full transition-all duration-300 group relative overflow-hidden flex flex-col hover:shadow-xl hover:-translate-y-1"
+                  style={{ "--couleur-formation": couleur }}
                 >
-                  <div className="flex justify-between items-start">
+                  {/* Bandeau dans la couleur de la formation, éclaircie vers la droite */}
+                  <div
+                    className="px-8 pt-7 pb-10 relative"
+                    style={{
+                      background: `linear-gradient(to right, ${couleur}, ${couleur}bf)`,
+                    }}
+                  >
+                    <div className="flex justify-between items-start">
+                      <div className="text-[11px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider bg-white/20 text-white backdrop-blur-sm">
+                        {enRecrutement ? "Recrutement en cours" : "Session à venir"}
+                      </div>
+                    </div>
                     <div
-                      className={`text-[11px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider ${(r.isOpen, "bg-white/20 text-white backdrop-blur-sm")}`}
+                      className="absolute -bottom-7 right-6 w-14 h-14 bg-white rounded-2xl shadow-lg flex items-center justify-center font-heading text-2xl font-bold group-hover:scale-110 transition-transform duration-300"
+                      style={{ color: couleur }}
                     >
-                      {r.badge}
+                      {Icone ? (
+                        <Icone className="w-8 h-8" />
+                      ) : formation.logoUrl ? (
+                        <img src={formation.logoUrl} alt="" className="w-8 h-8 object-contain" />
+                      ) : (
+                        formation.titre.charAt(0)
+                      )}
                     </div>
                   </div>
-                  <div className="absolute -bottom-7 right-6 w-14 h-14 bg-white rounded-2xl shadow-lg flex items-center justify-center text-[#111827] group-hover:scale-110 transition-transform duration-300">
-                    {r.icon}
-                  </div>
-                </div>
-                <div className="px-8 pt-10 pb-8 flex flex-col flex-1">
-                  <h3 className="font-heading text-2xl font-bold text-[#111827] mb-3 group-hover:text-[#016baf] transition-colors">
-                    {r.title}
-                  </h3>
-                  <p className="text-[#6b7280] font-medium mb-8 leading-relaxed">
-                    {r.desc}
-                  </p>
-                  <div className="mt-auto pt-5 border-t border-gray-100 flex flex-col gap-4">
-                    <div className="space-y-2">
-                      {r.meta.map((i, a) => (
-                        <div
-                          key={a}
-                          className="text-sm text-[#4b5563] font-medium flex items-center gap-2"
-                        >
-                          {a === 0 ? (
-                            <CalendarIcon className="w-4 h-4 text-[#9ca3af]" />
-                          ) : (
-                            <ClockIcon className="w-4 h-4 text-[#9ca3af]" />
-                          )}
-                          {i}
-                        </div>
-                      ))}
-                    </div>
-                    <span className="w-full bg-[#111827] group-hover:bg-[#016baf] text-white py-3 rounded-xl font-semibold flex justify-center items-center gap-2 transition-colors">
-                      En savoir plus
-                    </span>
-                    {r.isOpen ? (
-                      <button
-                        className="w-full text-center text-[#059669] text-sm font-semibold py-1 hover:underline"
-                        onClick={(i) => {
-                          i.preventDefault();
-                          i.stopPropagation();
-                          onInfoSession();
-                        }}
-                      >
-                        Prochaine étape : séance d'info
-                      </button>
-                    ) : (
-                      <button
-                        className="w-full text-center text-[#6b7280] text-sm font-semibold py-1 hover:underline"
-                        onClick={(i) => {
-                          i.preventDefault();
-                          i.stopPropagation();
-                          onNotify();
-                        }}
-                      >
-                        Être prévenu·e
-                      </button>
+                  <div className="px-8 pt-10 pb-8 flex flex-col flex-1">
+                    <h3 className="font-heading text-2xl font-bold text-[#111827] mb-3 group-hover:text-(--couleur-formation) transition-colors">
+                      {formation.titre}
+                    </h3>
+                    {formation.descriptionCourte && (
+                      <p className="text-[#6b7280] font-medium mb-8 leading-relaxed line-clamp-3">
+                        {formation.descriptionCourte}
+                      </p>
                     )}
+                    <div className="mt-auto pt-5 border-t border-gray-100 flex flex-col gap-4">
+                      {infos.length > 0 && (
+                        <div className="space-y-2">
+                          {infos.map(({ icone: IconeInfo, texte }) => (
+                            <div
+                              key={texte}
+                              className="text-sm text-[#4b5563] font-medium flex items-center gap-2"
+                            >
+                              <IconeInfo className="w-4 h-4 text-[#9ca3af]" />
+                              {texte}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <span className="w-full bg-[#111827] group-hover:bg-(--couleur-formation) text-white py-3 rounded-xl font-semibold flex justify-center items-center gap-2 transition-colors">
+                        En savoir plus
+                      </span>
+                      {enRecrutement ? (
+                        <button
+                          className="w-full text-center text-sm font-semibold py-1 hover:underline"
+                          style={{ color: couleur }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onInfoSession();
+                          }}
+                        >
+                          Prochaine étape : séance d'info
+                        </button>
+                      ) : (
+                        <button
+                          className="w-full text-center text-[#6b7280] text-sm font-semibold py-1 hover:underline"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onNotify();
+                          }}
+                        >
+                          Être prévenu·e
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
+                </Link>
+              </motion.div>
+            );
+          })}
         </motion.div>
+        {erreur && (
+          <p className="text-gray-400 text-center">
+            Les formations n'ont pas pu être chargées. Veuillez réessayer plus tard.
+          </p>
+        )}
       </div>
     </section>
   );
