@@ -193,7 +193,7 @@ class AppFixtures extends Fixture implements FixtureGroupInterface
         ]);
         // AM
         $formations[] = FormationFactory::createOne([
-            'title' => 'Animateur multimédia',
+            'title' => 'Animateur.rice Digital',
             'slug' => 'animateur-multimedia',
             'description' => $faker->realText(1200),
             'createdAt' => \DateTimeImmutable::createFromMutable(
@@ -209,7 +209,7 @@ class AppFixtures extends Fixture implements FixtureGroupInterface
         ]);
         // TR
         $formations[] = FormationFactory::createOne([
-            'title' => 'Technicien PC & réseaux',
+            'title' => 'Technicien.ne PC & réseaux',
             'slug' => 'technicien-reseaux',
             'description' => $faker->realText(1200),
             'createdAt' => \DateTimeImmutable::createFromMutable(

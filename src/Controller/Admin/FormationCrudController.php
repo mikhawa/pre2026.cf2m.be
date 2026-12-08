@@ -9,8 +9,10 @@ use App\Entity\FormationHistory;
 use App\Entity\User;
 use App\Field\SunEditorField;
 use App\Form\FormationConditionType;
+use App\Form\FormationEtapeAdmissionType;
+use App\Form\FormationInformationType;
 use App\Form\FormationMissionType;
-use App\Form\FormationPilierType;
+use App\Form\FormationVoletType;
 use App\Form\FormationPointFortType;
 use App\Repository\FormationHistoryRepository;
 use App\Repository\FormationStagiaireRepository;
@@ -39,6 +41,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
@@ -218,6 +221,16 @@ class FormationCrudController extends AbstractCrudController
         ;
 
         yield FormField::addTab('Hero et infos pratiques');
+        yield IntegerField::new('titreMotsAccent', 'Mots du titre en couleur')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Nombre de derniers mots du titre affichés en couleur dans le hero, exemple : 2 pour « Full Stack ». Vide : 1.')
+        ;
+        yield TextField::new('accroche', 'Accroche')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Phrase en gras sous le titre du hero, au-dessus de la description courte. Exemple : La créativité, avec la technique comme alliée.')
+        ;
         yield TextField::new('prochaineSession', 'Prochaine session')
             ->hideOnIndex()
             ->setRequired(false)
@@ -234,6 +247,16 @@ class FormationCrudController extends AbstractCrudController
             ->onlyOnForms()
             ->setRequired(false)
             ->setHelp('Trois points forts affichés sous l\'accroche.')
+        ;
+        yield TextField::new('bandeauTitre', 'Bandeau : titre')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Phrase en gras du bandeau sous l\'accroche. Vide : pas de bandeau.')
+        ;
+        yield TextareaField::new('bandeauTexte', 'Bandeau : texte')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Suite du bandeau, après le titre.')
         ;
         yield TextField::new('duree', 'Durée')
             ->hideOnIndex()
@@ -267,6 +290,16 @@ class FormationCrudController extends AbstractCrudController
         ;
 
         yield FormField::addTab('Le métier');
+        yield TextField::new('metierTitre', 'Titre de la section')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Début du titre, exemple : Qu\'allez-vous. Vide : « Qu\'est-ce qu\'un ».')
+        ;
+        yield TextField::new('metierTitreAccent', 'Titre de la section (fin en couleur)')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Exemple : apprendre à développer ?. Vide : titre de la formation suivi de « ? ».')
+        ;
         yield TextareaField::new('metierDescription', 'Présentation du métier')
             ->hideOnIndex()
             ->setRequired(false)
@@ -277,20 +310,40 @@ class FormationCrudController extends AbstractCrudController
             ->onlyOnForms()
             ->setRequired(false)
         ;
+        yield TextField::new('qualitesTitre', 'Qualités : titre')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp("Vide : « Qualités clés d\'un futur … ».")
+        ;
         yield TextareaField::new('qualitesDescription', 'Qualités clés')
             ->hideOnIndex()
             ->setRequired(false)
         ;
+        yield CollectionField::new('qualitesPoints', 'Qualités : points')
+            ->onlyOnForms()
+            ->setRequired(false)
+            ->setHelp('Une qualité par entrée, affichée sous le texte.')
+        ;
 
         yield FormField::addTab('Programme');
-        yield CollectionField::new('piliers', 'Piliers')
-            ->setEntryType(FormationPilierType::class)
+        yield TextareaField::new('programmeDescription', 'Introduction du programme')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Vide : texte par défaut.')
+        ;
+        yield CollectionField::new('volets', 'Volets')
+            ->setEntryType(FormationVoletType::class)
             ->setEntryIsComplex()
             ->onlyOnForms()
             ->setRequired(false)
         ;
 
         yield FormField::addTab('Admission');
+        yield TextareaField::new('admissionDescription', 'Introduction « Comment intégrer la formation ? »')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Vide : texte par défaut.')
+        ;
         yield TextField::new('organismeConditions', 'Organisme')
             ->hideOnIndex()
             ->setRequired(false)
@@ -306,6 +359,30 @@ class FormationCrudController extends AbstractCrudController
             ->onlyOnForms()
             ->setRequired(false)
             ->setHelp('Une affirmation par entrée.')
+        ;
+        yield TextareaField::new('autoEvaluationDescription', 'Introduction du test')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Vide : texte par défaut.')
+        ;
+        yield CollectionField::new('admissionEtapes', 'Étapes d\'admission')
+            ->setEntryType(FormationEtapeAdmissionType::class)
+            ->setEntryIsComplex()
+            ->onlyOnForms()
+            ->setRequired(false)
+            ->setHelp('Vide : les 4 étapes par défaut (séance d\'information, tests, entretien, décision).')
+        ;
+        yield TextareaField::new('admissionNote', 'Note sous les étapes')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Optionnelle.')
+        ;
+        yield CollectionField::new('informations', 'Informations & modalités')
+            ->setEntryType(FormationInformationType::class)
+            ->setEntryIsComplex()
+            ->onlyOnForms()
+            ->setRequired(false)
+            ->setHelp('Vide : cartes calculées (prochaine session, horaires, lieu).')
         ;
     }
 

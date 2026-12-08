@@ -159,11 +159,72 @@ class Formation
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $affirmationsProfil = null;
 
-    /** @var Collection<int, FormationPilier> */
-    #[ORM\OneToMany(targetEntity: FormationPilier::class, mappedBy: 'formation', cascade: ['persist'], orphanRemoval: true)]
+    /** Nombre de derniers mots du titre affichés en couleur d'accent dans le hero (vide : 1) */
+    #[ORM\Column(type: Types::SMALLINT, nullable: true, options: ['unsigned' => true])]
+    #[Assert\Range(min: 1, max: 10)]
+    private ?int $titreMotsAccent = null;
+
+    /** Phrase en gras sous le titre du hero : « La créativité, avec la technique comme alliée. » */
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    private ?string $accroche = null;
+
+    /** Bandeau sous l'accroche du hero, titre en gras : « Devenez développeur web à l'ère de l'IA. » */
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    private ?string $bandeauTitre = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $bandeauTexte = null;
+
+    /** Titre de la section métier, début en noir : « Qu'allez-vous » */
+    #[ORM\Column(length: 150, nullable: true)]
+    #[Assert\Length(max: 150)]
+    private ?string $metierTitre = null;
+
+    /** Fin du titre de la section métier, en couleur d'accent : « apprendre à développer ? » */
+    #[ORM\Column(length: 150, nullable: true)]
+    #[Assert\Length(max: 150)]
+    private ?string $metierTitreAccent = null;
+
+    /** Titre du bloc qualités, exemple : « Votre rigueur et votre sens de l'écoute font la différence » */
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    private ?string $qualitesTitre = null;
+
+    /** @var list<string>|null qualités listées sous le texte du bloc qualités */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $qualitesPoints = null;
+
+    /** Introduction de la section « Le programme en N volets » */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $programmeDescription = null;
+
+    /** Introduction du test « Ce profil vous ressemble-t-il ? » */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $autoEvaluationDescription = null;
+
+    /** Introduction de la section « Comment intégrer la formation ? » */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $admissionDescription = null;
+
+    /** @var list<array{titre: string, description: string|null}>|null étapes d'admission (sinon les 4 étapes par défaut de la SPA) */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $admissionEtapes = null;
+
+    /** Note affichée sous les étapes d'admission */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $admissionNote = null;
+
+    /** @var list<array{icone: string|null, titre: string, texte: string|null, details?: list<array{libelle: string, badge: string|null, texte: string|null}>}>|null cartes « Informations & modalités » (sinon rentrée, horaires et lieu) */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $informations = null;
+
+    /** @var Collection<int, FormationVolet> */
+    #[ORM\OneToMany(targetEntity: FormationVolet::class, mappedBy: 'formation', cascade: ['persist'], orphanRemoval: true)]
     #[ORM\OrderBy(['position' => 'ASC'])]
     #[Assert\Valid]
-    private Collection $piliers;
+    private Collection $volets;
 
     public function __construct()
     {
@@ -171,7 +232,7 @@ class Formation
         $this->works = new ArrayCollection();
         $this->inscriptions = new ArrayCollection();
         $this->stagiaires = new ArrayCollection();
-        $this->piliers = new ArrayCollection();
+        $this->volets = new ArrayCollection();
     }
 
     #[ORM\PrePersist]
@@ -659,27 +720,27 @@ class Formation
         return $this;
     }
 
-    /** @return Collection<int, FormationPilier> */
-    public function getPiliers(): Collection
+    /** @return Collection<int, FormationVolet> */
+    public function getVolets(): Collection
     {
-        return $this->piliers;
+        return $this->volets;
     }
 
-    public function addPilier(FormationPilier $pilier): static
+    public function addVolet(FormationVolet $volet): static
     {
-        if (!$this->piliers->contains($pilier)) {
-            $this->piliers->add($pilier);
-            $pilier->setFormation($this);
+        if (!$this->volets->contains($volet)) {
+            $this->volets->add($volet);
+            $volet->setFormation($this);
         }
 
         return $this;
     }
 
-    public function removePilier(FormationPilier $pilier): static
+    public function removeVolet(FormationVolet $volet): static
     {
-        if ($this->piliers->removeElement($pilier)) {
-            if ($pilier->getFormation() === $this) {
-                $pilier->setFormation(null);
+        if ($this->volets->removeElement($volet)) {
+            if ($volet->getFormation() === $this) {
+                $volet->setFormation(null);
             }
         }
 
@@ -693,5 +754,183 @@ class Formation
     public function getRevisionPendante(): ?string
     {
         return null;
+    }
+
+    public function getBandeauTitre(): ?string
+    {
+        return $this->bandeauTitre;
+    }
+
+    public function setBandeauTitre(?string $bandeauTitre): static
+    {
+        $this->bandeauTitre = $bandeauTitre;
+
+        return $this;
+    }
+
+    public function getBandeauTexte(): ?string
+    {
+        return $this->bandeauTexte;
+    }
+
+    public function setBandeauTexte(?string $bandeauTexte): static
+    {
+        $this->bandeauTexte = $bandeauTexte;
+
+        return $this;
+    }
+
+    public function getMetierTitre(): ?string
+    {
+        return $this->metierTitre;
+    }
+
+    public function setMetierTitre(?string $metierTitre): static
+    {
+        $this->metierTitre = $metierTitre;
+
+        return $this;
+    }
+
+    public function getMetierTitreAccent(): ?string
+    {
+        return $this->metierTitreAccent;
+    }
+
+    public function setMetierTitreAccent(?string $metierTitreAccent): static
+    {
+        $this->metierTitreAccent = $metierTitreAccent;
+
+        return $this;
+    }
+
+    public function getQualitesTitre(): ?string
+    {
+        return $this->qualitesTitre;
+    }
+
+    public function setQualitesTitre(?string $qualitesTitre): static
+    {
+        $this->qualitesTitre = $qualitesTitre;
+
+        return $this;
+    }
+
+    public function getProgrammeDescription(): ?string
+    {
+        return $this->programmeDescription;
+    }
+
+    public function setProgrammeDescription(?string $programmeDescription): static
+    {
+        $this->programmeDescription = $programmeDescription;
+
+        return $this;
+    }
+
+    public function getAutoEvaluationDescription(): ?string
+    {
+        return $this->autoEvaluationDescription;
+    }
+
+    public function setAutoEvaluationDescription(?string $autoEvaluationDescription): static
+    {
+        $this->autoEvaluationDescription = $autoEvaluationDescription;
+
+        return $this;
+    }
+
+    public function getAdmissionDescription(): ?string
+    {
+        return $this->admissionDescription;
+    }
+
+    public function setAdmissionDescription(?string $admissionDescription): static
+    {
+        $this->admissionDescription = $admissionDescription;
+
+        return $this;
+    }
+
+    public function getAdmissionNote(): ?string
+    {
+        return $this->admissionNote;
+    }
+
+    public function setAdmissionNote(?string $admissionNote): static
+    {
+        $this->admissionNote = $admissionNote;
+
+        return $this;
+    }
+
+    /** @return list<string> */
+    public function getQualitesPoints(): array
+    {
+        return $this->qualitesPoints ?? [];
+    }
+
+    public function setQualitesPoints(array $qualitesPoints): static
+    {
+        $this->qualitesPoints = array_values(array_filter($qualitesPoints));
+
+        return $this;
+    }
+
+    /** @return list<array{titre: string, description: string|null}> */
+    public function getAdmissionEtapes(): array
+    {
+        return $this->admissionEtapes ?? [];
+    }
+
+    public function setAdmissionEtapes(array $admissionEtapes): static
+    {
+        $this->admissionEtapes = array_values($admissionEtapes);
+
+        return $this;
+    }
+
+    /** @return list<array{icone: string|null, titre: string, texte: string|null, details?: list<array{libelle: string, badge: string|null, texte: string|null}>}> */
+    public function getInformations(): array
+    {
+        return $this->informations ?? [];
+    }
+
+    public function setInformations(array $informations): static
+    {
+        // Les formulaires de collection laissent des clés non continues : on remet des listes, y compris pour les lignes détaillées
+        $this->informations = array_values(array_map(static function (array $carte): array {
+            if (isset($carte['details'])) {
+                $carte['details'] = array_values($carte['details']);
+            }
+
+            return $carte;
+        }, $informations));
+
+        return $this;
+    }
+
+    public function getTitreMotsAccent(): ?int
+    {
+        return $this->titreMotsAccent;
+    }
+
+    public function setTitreMotsAccent(?int $titreMotsAccent): static
+    {
+        $this->titreMotsAccent = $titreMotsAccent;
+
+        return $this;
+    }
+
+    public function getAccroche(): ?string
+    {
+        return $this->accroche;
+    }
+
+    public function setAccroche(?string $accroche): static
+    {
+        $this->accroche = $accroche;
+
+        return $this;
     }
 }

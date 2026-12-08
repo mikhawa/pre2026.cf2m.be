@@ -11,9 +11,9 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 /**
- * Un élément d'un pilier (entrée du champ JSON FormationPilier::$elements).
+ * Un élément d'un volet (entrée du champ JSON FormationVolet::$elements).
  */
-class FormationPilierElementType extends AbstractType
+class FormationVoletElementType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {

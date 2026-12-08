@@ -8,7 +8,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use App\ApiResource\FormationResource;
 use App\Entity\Formation;
-use App\Entity\FormationPilier;
+use App\Entity\FormationVolet;
 use App\Repository\FormationRepository;
 use App\State\FormationProvider;
 use PHPUnit\Framework\TestCase;
@@ -70,6 +70,7 @@ class FormationProviderTest extends TestCase
     public function testLeDetailContientLeContenuDeLaPage(): void
     {
         $element = ['etiquette' => 'Photoshop', 'icone' => null, 'titre' => 'Traitement d\'Image', 'description' => 'Retouche avancée.'];
+        $logiciel = ['nom' => 'Figma', 'description' => 'Maquettes interactives.'];
         $formation = $this->formation('digital-designer', 'recruiting');
         $formation->setDuree('13 mois');
         $formation->setProchaineSession('Mars 2027');
@@ -78,13 +79,24 @@ class FormationProviderTest extends TestCase
         $formation->setMissions([['icone' => 'Brain', 'titre' => 'Assistance IA Créative', 'description' => null, 'misEnAvant' => true]]);
         $formation->setConditions([['titre' => 'Âge minimal', 'detail' => 'Avoir au moins 18 ans au démarrage']]);
         $formation->setAffirmationsProfil(['J\'aime apprendre de nouveaux logiciels.', null]);
-        $formation->addPilier((new FormationPilier())
+        $formation->setMetierTitre('Qu’allez-vous');
+        $formation->setMetierTitreAccent('apprendre à développer ?');
+        $formation->setQualitesPoints(['Écouter le client', '']);
+        $formation->setAccroche('La créativité, avec la technique comme alliée.');
+        $formation->setAdmissionEtapes([3 => ['titre' => 'Séance d’information', 'description' => null]]);
+        $formation->setInformations([['icone' => 'Clock', 'titre' => 'Horaires de cours', 'texte' => '9 h à 16 h 30', 'details' => [4 => ['libelle' => 'Préformation', 'badge' => '210 h', 'texte' => null]]]]);
+        $formation->addVolet((new FormationVolet())
             ->setLibelleOnglet('Outils PAO & Digital')
             ->setTitre('Maîtrise de la Suite Adobe & Figma')
             ->setMisEnAvant(true)
             ->setBadge('Module Exclusif CF2M')
             ->setElements([5 => $element])
+            ->setMatieres([1 => 'Typographie', 3 => ''])
+            ->setLogiciels([2 => $logiciel])
+            ->setImage('volet-pao.jpg')
         );
+        // Volet sans photo : imageUrl nul (la SPA affiche alors un bloc à rayures)
+        $formation->addVolet((new FormationVolet())->setLibelleOnglet('Module IA')->setTitre('Usage de l\'IA'));
 
         $repository = $this->createStub(FormationRepository::class);
         $repository->method('findOneBySlug')->willReturn($formation);
@@ -99,7 +111,16 @@ class FormationProviderTest extends TestCase
         self::assertTrue($resultat->missions[0]['misEnAvant']);
         self::assertSame([['titre' => 'Âge minimal', 'detail' => 'Avoir au moins 18 ans au démarrage']], $resultat->conditions);
         self::assertSame(['J\'aime apprendre de nouveaux logiciels.'], $resultat->affirmationsProfil);
-        self::assertSame([[
+        self::assertSame('Qu’allez-vous', $resultat->metierTitre);
+        self::assertSame('apprendre à développer ?', $resultat->metierTitreAccent);
+        self::assertNull($resultat->bandeauTitre);
+        self::assertSame('La créativité, avec la technique comme alliée.', $resultat->accroche);
+        self::assertSame(['Écouter le client'], $resultat->qualitesPoints);
+        self::assertSame([['titre' => 'Séance d’information', 'description' => null]], $resultat->admissionEtapes);
+        self::assertSame([['icone' => 'Clock', 'titre' => 'Horaires de cours', 'texte' => '9 h à 16 h 30', 'details' => [['libelle' => 'Préformation', 'badge' => '210 h', 'texte' => null]]]], $resultat->informations);
+        self::assertCount(2, $resultat->volets);
+        self::assertNull($resultat->volets[1]['imageUrl']);
+        self::assertSame([
             'libelleOnglet' => 'Outils PAO & Digital',
             'titre' => 'Maîtrise de la Suite Adobe & Figma',
             'icone' => null,
@@ -107,20 +128,23 @@ class FormationProviderTest extends TestCase
             'misEnAvant' => true,
             'badge' => 'Module Exclusif CF2M',
             'elements' => [$element],
-        ]], $resultat->piliers);
+            'matieres' => ['Typographie'],
+            'logiciels' => [$logiciel],
+            'imageUrl' => '/uploads/formation-volets/volet-pao.jpg',
+        ], $resultat->volets[0]);
     }
 
-    public function testLaListeNeChargePasLesPiliers(): void
+    public function testLaListeNeChargePasLesVolets(): void
     {
         $formation = $this->formation('digital-designer', 'published');
-        $formation->addPilier((new FormationPilier())->setLibelleOnglet('Module IA')->setTitre('Usage de l\'IA'));
+        $formation->addVolet((new FormationVolet())->setLibelleOnglet('Module IA')->setTitre('Usage de l\'IA'));
 
         $repository = $this->createStub(FormationRepository::class);
         $repository->method('findAllPublished')->willReturn([$formation]);
 
         $resultat = $this->provider($repository)->provide(new GetCollection());
 
-        self::assertSame([], $resultat[0]->piliers);
+        self::assertSame([], $resultat[0]->volets);
     }
 
     public function testUneFormationEnBrouillonEstIntrouvable(): void

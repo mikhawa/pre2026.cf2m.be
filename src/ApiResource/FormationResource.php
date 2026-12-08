@@ -36,7 +36,10 @@ final class FormationResource
      * @param list<array{icone: string|null, titre: string, description: string|null, misEnAvant: bool}>                                                                   $missions
      * @param list<array{titre: string, detail: string|null}>                                                                                                              $conditions
      * @param list<string>                                                                                                                                                 $affirmationsProfil
-     * @param list<array{libelleOnglet: string, titre: string, icone: string|null, description: string|null, misEnAvant: bool, badge: string|null, elements: list<array>}> $piliers
+     * @param list<array{libelleOnglet: string, titre: string, icone: string|null, description: string|null, misEnAvant: bool, badge: string|null, elements: list<array>, matieres: list<string>, logiciels: list<array{nom: string, description: string|null}>, imageUrl: string|null}> $volets
+     * @param list<string>                                                                                                                                                 $qualitesPoints
+     * @param list<array{titre: string, description: string|null}>                                                                                                         $admissionEtapes
+     * @param list<array{icone: string|null, titre: string, texte: string|null, details?: list<array{libelle: string, badge: string|null, texte: string|null}>}>                                                                                           $informations
      */
     public function __construct(
         #[ApiProperty(identifier: true)]
@@ -88,7 +91,35 @@ final class FormationResource
         #[Groups(['formation:detail'])]
         public readonly array $affirmationsProfil = [],
         #[Groups(['formation:detail'])]
-        public readonly array $piliers = [],
+        public readonly array $volets = [],
+        #[Groups(['formation:detail'])]
+        public readonly ?int $titreMotsAccent = null,
+        #[Groups(['formation:detail'])]
+        public readonly ?string $bandeauTitre = null,
+        #[Groups(['formation:detail'])]
+        public readonly ?string $accroche = null,
+        #[Groups(['formation:detail'])]
+        public readonly ?string $bandeauTexte = null,
+        #[Groups(['formation:detail'])]
+        public readonly ?string $metierTitre = null,
+        #[Groups(['formation:detail'])]
+        public readonly ?string $metierTitreAccent = null,
+        #[Groups(['formation:detail'])]
+        public readonly ?string $qualitesTitre = null,
+        #[Groups(['formation:detail'])]
+        public readonly array $qualitesPoints = [],
+        #[Groups(['formation:detail'])]
+        public readonly ?string $programmeDescription = null,
+        #[Groups(['formation:detail'])]
+        public readonly ?string $autoEvaluationDescription = null,
+        #[Groups(['formation:detail'])]
+        public readonly ?string $admissionDescription = null,
+        #[Groups(['formation:detail'])]
+        public readonly array $admissionEtapes = [],
+        #[Groups(['formation:detail'])]
+        public readonly ?string $admissionNote = null,
+        #[Groups(['formation:detail'])]
+        public readonly array $informations = [],
     ) {
     }
 }

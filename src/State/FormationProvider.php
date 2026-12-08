@@ -9,7 +9,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\FormationResource;
 use App\Entity\Formation;
-use App\Entity\FormationPilier;
+use App\Entity\FormationVolet;
 use App\Repository\FormationRepository;
 use Symfony\Component\Asset\Packages;
 
@@ -48,7 +48,7 @@ final class FormationProvider implements ProviderInterface
     }
 
     /**
-     * Le détail n'est lu que pour une seule formation : la liste ne charge pas les piliers.
+     * Le détail n'est lu que pour une seule formation : la liste ne charge pas les volets.
      */
     private function versRessource(Formation $formation, bool $avecDetail = false): FormationResource
     {
@@ -78,15 +78,32 @@ final class FormationProvider implements ProviderInterface
             organismeConditions: $formation->getOrganismeConditions(),
             conditions: $formation->getConditions(),
             affirmationsProfil: $formation->getAffirmationsProfil(),
-            piliers: $avecDetail ? array_map(static fn (FormationPilier $pilier): array => [
-                'libelleOnglet' => (string) $pilier->getLibelleOnglet(),
-                'titre' => (string) $pilier->getTitre(),
-                'icone' => $pilier->getIcone(),
-                'description' => $pilier->getDescription(),
-                'misEnAvant' => $pilier->isMisEnAvant(),
-                'badge' => $pilier->getBadge(),
-                'elements' => $pilier->getElements(),
-            ], $formation->getPiliers()->toArray()) : [],
+            volets: $avecDetail ? array_map(fn (FormationVolet $volet): array => [
+                'libelleOnglet' => (string) $volet->getLibelleOnglet(),
+                'titre' => (string) $volet->getTitre(),
+                'icone' => $volet->getIcone(),
+                'description' => $volet->getDescription(),
+                'misEnAvant' => $volet->isMisEnAvant(),
+                'badge' => $volet->getBadge(),
+                'elements' => $volet->getElements(),
+                'matieres' => $volet->getMatieres(),
+                'logiciels' => $volet->getLogiciels(),
+                'imageUrl' => $volet->getImage() ? $this->packages->getUrl('uploads/formation-volets/'.$volet->getImage()) : null,
+            ], $formation->getVolets()->toArray()) : [],
+            titreMotsAccent: $formation->getTitreMotsAccent(),
+            bandeauTitre: $formation->getBandeauTitre(),
+            accroche: $formation->getAccroche(),
+            bandeauTexte: $formation->getBandeauTexte(),
+            metierTitre: $formation->getMetierTitre(),
+            metierTitreAccent: $formation->getMetierTitreAccent(),
+            qualitesTitre: $formation->getQualitesTitre(),
+            qualitesPoints: $formation->getQualitesPoints(),
+            programmeDescription: $formation->getProgrammeDescription(),
+            autoEvaluationDescription: $formation->getAutoEvaluationDescription(),
+            admissionDescription: $formation->getAdmissionDescription(),
+            admissionEtapes: $formation->getAdmissionEtapes(),
+            admissionNote: $formation->getAdmissionNote(),
+            informations: $formation->getInformations(),
         );
     }
 }

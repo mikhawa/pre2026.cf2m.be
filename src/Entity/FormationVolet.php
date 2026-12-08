@@ -6,20 +6,23 @@ namespace App\Entity;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Validator\Constraints as Assert;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
 /**
- * Pilier du programme d'une formation (un onglet de la section « Programme » de la page détail).
+ * Volet du programme d'une formation (un onglet de la section « Programme » de la page détail).
  */
 #[ORM\Entity]
-class FormationPilier
+#[Vich\Uploadable]
+class FormationVolet
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(options: ['unsigned' => true])]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Formation::class, inversedBy: 'piliers')]
+    #[ORM\ManyToOne(targetEntity: Formation::class, inversedBy: 'volets')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Formation $formation = null;
 
@@ -33,7 +36,7 @@ class FormationPilier
     private ?string $libelleOnglet = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'Le titre du pilier ne peut pas être vide.')]
+    #[Assert\NotBlank(message: 'Le titre du volet ne peut pas être vide.')]
     #[Assert\Length(max: 255)]
     private ?string $titre = null;
 
@@ -45,7 +48,7 @@ class FormationPilier
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
 
-    /** Pilier mis en avant (onglet de couleur différente, exemple : module IA) */
+    /** Volet mis en avant (onglet de couleur différente, exemple : module IA) */
     #[ORM\Column(options: ['default' => false])]
     private bool $misEnAvant = false;
 
@@ -57,6 +60,27 @@ class FormationPilier
     /** @var list<array{etiquette: string|null, icone: string|null, titre: string, description: string|null}> */
     #[ORM\Column(type: Types::JSON)]
     private array $elements = [];
+
+    /** @var list<string> encadré « Cours généraux et matières » */
+    #[ORM\Column(type: Types::JSON, options: ['default' => '[]'])]
+    private array $matieres = [];
+
+    /** @var list<array{nom: string, description: string|null}> encadré « Logiciels et outils » */
+    #[ORM\Column(type: Types::JSON, options: ['default' => '[]'])]
+    private array $logiciels = [];
+
+    /** Photo affichée à droite du volet (fichier téléversé, non mappé) */
+    #[Vich\UploadableField(mapping: 'formation_volet_image', fileNameProperty: 'image')]
+    #[Assert\Image(maxSize: '5M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], mimeTypesMessage: 'Formats acceptés : JPEG, PNG ou WebP.')]
+    private ?File $imageFile = null;
+
+    /** Nom du fichier de la photo, dans public/uploads/formation-volets/ */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $image = null;
+
+    /** Mis à jour au téléversement : sans changement d'un champ mappé, Doctrine n'enregistrerait pas le fichier */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null;
 
     public function __toString(): string
     {
@@ -175,6 +199,74 @@ class FormationPilier
     {
         // Les formulaires de collection laissent des trous dans les clés : sans array_values, le JSON deviendrait un objet
         $this->elements = array_values($elements);
+
+        return $this;
+    }
+
+    /** @return list<string> */
+    public function getMatieres(): array
+    {
+        return $this->matieres;
+    }
+
+    /** @param array<string> $matieres */
+    public function setMatieres(array $matieres): static
+    {
+        $this->matieres = array_values(array_filter($matieres, static fn (?string $matiere): bool => null !== $matiere && '' !== trim($matiere)));
+
+        return $this;
+    }
+
+    /** @return list<array{nom: string, description: string|null}> */
+    public function getLogiciels(): array
+    {
+        return $this->logiciels;
+    }
+
+    /** @param array<array{nom: string, description: string|null}> $logiciels */
+    public function setLogiciels(array $logiciels): static
+    {
+        $this->logiciels = array_values($logiciels);
+
+        return $this;
+    }
+
+    public function getImageFile(): ?File
+    {
+        return $this->imageFile;
+    }
+
+    public function setImageFile(?File $imageFile): static
+    {
+        $this->imageFile = $imageFile;
+
+        if (null !== $imageFile) {
+            $this->updatedAt = new \DateTimeImmutable();
+        }
+
+        return $this;
+    }
+
+    public function getImage(): ?string
+    {
+        return $this->image;
+    }
+
+    public function setImage(?string $image): static
+    {
+        $this->image = $image;
+
+        return $this;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
+    {
+        $this->updatedAt = $updatedAt;
 
         return $this;
     }

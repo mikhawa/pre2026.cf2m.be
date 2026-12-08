@@ -121,7 +121,7 @@ class ProdFixtures extends Fixture
         $formations[] = $this->createFormation(
             manager: $manager,
             author: $admin,
-            title: 'Animateur multimédia',
+            title: 'Animateur.rice Digital',
             slug: 'animateur-multimedia',
             descriptionCourte: 'TODO : description courte Animateur multimédia (max 800 caractères)',
             description: <<<HTML
@@ -135,7 +135,7 @@ class ProdFixtures extends Fixture
         $formations[] = $this->createFormation(
             manager: $manager,
             author: $admin,
-            title: 'Technicien PC & réseaux',
+            title: 'Technicien.ne PC & réseaux',
             slug: 'technicien-reseaux',
             descriptionCourte: 'TODO : description courte Technicien PC & réseaux (max 800 caractères)',
             description: <<<HTML
