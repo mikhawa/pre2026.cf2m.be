@@ -99,14 +99,22 @@ Commandes courantes :
 
 
 
-Créer des alias sur Powershell
+### ----------------------
+### Alias sur PowerShell (Windows, terminal VS Code)
+### ----------------------
 
-if (!(Test-Path -Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force }
+Les blocs `alias ...` ci-dessus sont en syntaxe **bash** (Git Bash / WSL) : ils ne fonctionnent pas dans PowerShell.
 
-code $PROFILE # Ou 'notepad $PROFILE' si vous n'avez pas VS Code
+Pour PowerShell, les mêmes raccourcis sont définis dans [alias.ps1](alias.ps1) (sous forme de `function`, car `Set-Alias` n'accepte pas d'arguments).
 
-# "serve" lance un serveur PHP rapide sur le port 8000
-function serve { Write-Host "Lancement du serveur PHP sur localhost:8000..." -ForegroundColor Cyan php -S localhost:8000 }
-# "composer-update" abrégé
-function cup { composer update }
-function ci { composer install }
+- **Automatique** : `.vscode/settings.json` définit le profil de terminal « PowerShell CF2m », qui charge `alias.ps1` à chaque nouveau terminal ouvert dans ce projet. Le profil PowerShell global (`$PROFILE`) n'est pas modifié.
+- **Manuel** (autre terminal PowerShell, à la racine du projet) :
+
+```powershell
+. .\alias.ps1
+```
+
+Différences avec la version bash :
+- les commandes Symfony (`pbc`, `pbcc`, `fl`, `asset`, `lint`) passent par `docker compose exec php php bin/console`, donc elles se lancent depuis l'hôte ;
+- `gc`, `gps` et `fl` remplacent les alias intégrés de PowerShell (`Get-Content`, `Get-Process`, `Format-List`) dans ces terminaux ;
+- les arguments sont transmis : `gc -m "message"`, `pbc make:entity`, `dup php`.

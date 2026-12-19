@@ -1,15 +1,21 @@
 # Environnement Docker — Développement
 
 ## Services (docker-compose.yml)
-| Service | Image             | Port local | Rôle |
-|---------|-------------------|------------|------|
-| php | custom/php8.5-fpm | — | App Symfony |
-| nginx | nginx:alpine      | 8085 | Reverse proxy |
-| db | mariadb:11.4      | 3307 | Base de données |
-| phpmyadmin | phpmyadmin:latest | 8181 | Interface de gestion BDD |
-| mailer | mailpit           | 8025 | SMTP de test |
-| node | node:24-alpine    | — | **Obsolète** (îlots React retirés) : à supprimer de `docker-compose.yml` |
-| frontend | node:24-alpine | 5173 | Serveur de dev Vite de la SPA React (`frontend/`), relaie `/api`, `/admin`… vers nginx |
+| Service | Image             | Port local (défaut) | Variable | Rôle |
+|---------|-------------------|---------------------|----------|------|
+| php | custom/php8.5-fpm | — | — | App Symfony |
+| nginx | nginx:alpine      | 8085 | `NGINX_PORT` | Reverse proxy |
+| db | mariadb:11.4      | 3307 | `DB_PORT` | Base de données |
+| phpmyadmin | phpmyadmin:latest | 8181 | `PMA_PORT` | Interface de gestion BDD |
+| mailer | mailpit           | 8025 / 1025 | `MAILPIT_UI_PORT` / `MAILPIT_SMTP_PORT` | SMTP de test (interface web / SMTP) |
+| frontend | node:24-alpine | 5173 | `VITE_PORT` | Serveur de dev Vite de la SPA React (`frontend/`), relaie `/api`, `/admin`… vers nginx |
+
+### Changer un port (conflit sur le poste)
+Seul le port côté hôte change, le port interne au conteneur reste le même. Docker Compose lit `.env` mais **pas** `.env.local` :
+```bash
+VITE_PORT=5174 docker compose up -d                          # ponctuel, via le shell
+docker compose --env-file .env --env-file .env.local up -d   # durable : variables placées dans .env.local (non commité)
+```
 
 ## Commandes quotidiennes
 ```bash

@@ -121,7 +121,7 @@ class ProdFixtures extends Fixture
         $formations[] = $this->createFormation(
             manager: $manager,
             author: $admin,
-            title: 'Animateur multimédia',
+            title: 'Animateur.rice Digital',
             slug: 'animateur-multimedia',
             descriptionCourte: 'TODO : description courte Animateur multimédia (max 800 caractères)',
             description: <<<HTML
@@ -135,7 +135,7 @@ class ProdFixtures extends Fixture
         $formations[] = $this->createFormation(
             manager: $manager,
             author: $admin,
-            title: 'Technicien PC & réseaux',
+            title: 'Technicien.ne PC & réseaux',
             slug: 'technicien-reseaux',
             descriptionCourte: 'TODO : description courte Technicien PC & réseaux (max 800 caractères)',
             description: <<<HTML
@@ -187,6 +187,11 @@ class ProdFixtures extends Fixture
             colorPrimary: '#25365f',
             colorSecondary: '#00589a',
         );
+
+        // Contenu des pages détail déjà rédigé (Digital Designer pour l'instant) : remplace les TODO correspondants
+        foreach ($formations as $formation) {
+            FormationsDetailFixturesData::remplir($formation);
+        }
 
         $manager->flush();
 

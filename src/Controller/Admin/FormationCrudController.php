@@ -8,6 +8,12 @@ use App\Entity\Formation;
 use App\Entity\FormationHistory;
 use App\Entity\User;
 use App\Field\SunEditorField;
+use App\Form\FormationConditionType;
+use App\Form\FormationEtapeAdmissionType;
+use App\Form\FormationInformationType;
+use App\Form\FormationMissionType;
+use App\Form\FormationVoletType;
+use App\Form\FormationPointFortType;
 use App\Repository\FormationHistoryRepository;
 use App\Repository\FormationStagiaireRepository;
 use App\Repository\UserRepository;
@@ -29,10 +35,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\CollectionField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ColorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
+use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
@@ -143,6 +152,7 @@ class FormationCrudController extends AbstractCrudController
                     : '';
             })
         ;
+        yield FormField::addTab('Général');
         yield TextField::new('title', 'Titre');
         yield TextField::new('slug', 'Slug');
         yield ChoiceField::new('status', 'Statut')
@@ -208,6 +218,171 @@ class FormationCrudController extends AbstractCrudController
         yield SunEditorField::new('description', 'Description')
             ->hideOnIndex()
             ->setRequired(false)
+        ;
+
+        yield FormField::addTab('Hero et infos pratiques');
+        yield IntegerField::new('titreMotsAccent', 'Mots du titre en couleur')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Nombre de derniers mots du titre affichés en couleur dans le hero, exemple : 2 pour « Full Stack ». Vide : 1.')
+        ;
+        yield TextField::new('accroche', 'Accroche')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Phrase en gras sous le titre du hero, au-dessus de la description courte. Exemple : La créativité, avec la technique comme alliée.')
+        ;
+        yield TextField::new('prochaineSession', 'Prochaine session')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Exemple : Mars 2027, En continu')
+        ;
+        yield TextField::new('modalite', 'Modalité')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Exemple : Cours du jour (Bruxelles)')
+        ;
+        yield CollectionField::new('pointsForts', 'Points forts')
+            ->setEntryType(FormationPointFortType::class)
+            ->setEntryIsComplex()
+            ->onlyOnForms()
+            ->setRequired(false)
+            ->setHelp('Trois points forts affichés sous l\'accroche.')
+        ;
+        yield TextField::new('bandeauTitre', 'Bandeau : titre')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Phrase en gras du bandeau sous l\'accroche. Vide : pas de bandeau.')
+        ;
+        yield TextareaField::new('bandeauTexte', 'Bandeau : texte')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Suite du bandeau, après le titre.')
+        ;
+        yield TextField::new('duree', 'Durée')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Exemple : 13 mois')
+        ;
+        yield TextField::new('heuresTotales', 'Volume horaire')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Exemple : 1 225 heures')
+        ;
+        yield TextField::new('rythme', 'Rythme')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Exemple : Temps plein (9h - 16h30)')
+        ;
+        yield TextField::new('cout', 'Coût')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Exemple : Gratuit (+ Prime 1€/h)')
+        ;
+        yield TextField::new('horaire', 'Horaires de cours')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Exemple : Du lundi au vendredi, de 09h00 à 16h30 (Formation à temps plein)')
+        ;
+        yield TextField::new('lieu', 'Lieu')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Adresse et accès en transports en commun.')
+        ;
+
+        yield FormField::addTab('Le métier');
+        yield TextField::new('metierTitre', 'Titre de la section')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Début du titre, exemple : Qu\'allez-vous. Vide : « Qu\'est-ce qu\'un ».')
+        ;
+        yield TextField::new('metierTitreAccent', 'Titre de la section (fin en couleur)')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Exemple : apprendre à développer ?. Vide : titre de la formation suivi de « ? ».')
+        ;
+        yield TextareaField::new('metierDescription', 'Présentation du métier')
+            ->hideOnIndex()
+            ->setRequired(false)
+        ;
+        yield CollectionField::new('missions', 'Missions')
+            ->setEntryType(FormationMissionType::class)
+            ->setEntryIsComplex()
+            ->onlyOnForms()
+            ->setRequired(false)
+        ;
+        yield TextField::new('qualitesTitre', 'Qualités : titre')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp("Vide : « Qualités clés d\'un futur … ».")
+        ;
+        yield TextareaField::new('qualitesDescription', 'Qualités clés')
+            ->hideOnIndex()
+            ->setRequired(false)
+        ;
+        yield CollectionField::new('qualitesPoints', 'Qualités : points')
+            ->onlyOnForms()
+            ->setRequired(false)
+            ->setHelp('Une qualité par entrée, affichée sous le texte.')
+        ;
+
+        yield FormField::addTab('Programme');
+        yield TextareaField::new('programmeDescription', 'Introduction du programme')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Vide : texte par défaut.')
+        ;
+        yield CollectionField::new('volets', 'Volets')
+            ->setEntryType(FormationVoletType::class)
+            ->setEntryIsComplex()
+            ->onlyOnForms()
+            ->setRequired(false)
+        ;
+
+        yield FormField::addTab('Admission');
+        yield TextareaField::new('admissionDescription', 'Introduction « Comment intégrer la formation ? »')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Vide : texte par défaut.')
+        ;
+        yield TextField::new('organismeConditions', 'Organisme')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Affiché à côté des conditions d\'accès, exemple : Actiris')
+        ;
+        yield CollectionField::new('conditions', 'Conditions d\'accès')
+            ->setEntryType(FormationConditionType::class)
+            ->setEntryIsComplex()
+            ->onlyOnForms()
+            ->setRequired(false)
+        ;
+        yield CollectionField::new('affirmationsProfil', 'Test « Ce profil vous ressemble-t-il ? »')
+            ->onlyOnForms()
+            ->setRequired(false)
+            ->setHelp('Une affirmation par entrée.')
+        ;
+        yield TextareaField::new('autoEvaluationDescription', 'Introduction du test')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Vide : texte par défaut.')
+        ;
+        yield CollectionField::new('admissionEtapes', 'Étapes d\'admission')
+            ->setEntryType(FormationEtapeAdmissionType::class)
+            ->setEntryIsComplex()
+            ->onlyOnForms()
+            ->setRequired(false)
+            ->setHelp('Vide : les 4 étapes par défaut (séance d\'information, tests, entretien, décision).')
+        ;
+        yield TextareaField::new('admissionNote', 'Note sous les étapes')
+            ->hideOnIndex()
+            ->setRequired(false)
+            ->setHelp('Optionnelle.')
+        ;
+        yield CollectionField::new('informations', 'Informations & modalités')
+            ->setEntryType(FormationInformationType::class)
+            ->setEntryIsComplex()
+            ->onlyOnForms()
+            ->setRequired(false)
+            ->setHelp('Vide : cartes calculées (prochaine session, horaires, lieu).')
         ;
     }
 

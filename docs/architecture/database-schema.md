@@ -50,12 +50,66 @@ MariaDB 11.4 — encodage `utf8mb4` — collation `utf8mb4_unicode_ci`
 | published_at        | datetime                 | Nullable                                           |
 | updated_at          | datetime                 | Nullable                                           |
 | updated_by_user_id  | int unsigned (FK → User) | Nullable (si jamais mis à jour)                    |
+| prochaine_session   | varchar(50)              | Nullable — texte libre (« Mars 2027 », « En continu ») |
+| modalite            | varchar(100)             | Nullable — « Cours du jour (Bruxelles) »           |
+| points_forts        | json                     | Nullable — liste de `{icone, libelle, valeur}` (hero) |
+| duree               | varchar(50)              | Nullable — texte libre (« 13 mois »)               |
+| heures_totales      | varchar(50)              | Nullable — texte libre (« 1 225 heures »)          |
+| rythme              | varchar(100)             | Nullable — « Temps plein (9h - 16h30) »            |
+| cout                | varchar(100)             | Nullable — « Gratuit (+ Prime 1€/h) »              |
+| horaire             | varchar(150)             | Nullable — horaires de cours                       |
+| lieu                | varchar(255)             | Nullable — adresse et accès en transports          |
+| metier_description  | longtext                 | Nullable — présentation du métier                  |
+| missions            | json                     | Nullable — liste de `{icone, titre, description, misEnAvant}` |
+| qualites_description| longtext                 | Nullable — encadré « Qualités clés »               |
+| organisme_conditions| varchar(50)              | Nullable — « Actiris »                             |
+| conditions          | json                     | Nullable — liste de `{titre, detail}`              |
+| affirmations_profil | json                     | Nullable — liste de textes (test « Ce profil vous ressemble-t-il ? ») |
+| titre_mots_accent   | smallint unsigned        | Nullable — nombre de derniers mots du titre en couleur dans le hero (vide : 1 ; 2 pour « Full Stack ») |
+| accroche            | varchar(255)             | Nullable — phrase en gras sous le titre du hero (au-dessus de la description courte) |
+| bandeau_titre       | varchar(255)             | Nullable — bandeau sous l'accroche du hero, partie en gras |
+| bandeau_texte       | longtext                 | Nullable — suite du bandeau du hero                |
+| metier_titre        | varchar(150)             | Nullable — début du titre de la section métier (« Qu'allez-vous ») ; SPA par défaut « Qu'est-ce qu'un » |
+| metier_titre_accent | varchar(150)             | Nullable — fin du titre en couleur (« apprendre à développer ? ») ; SPA par défaut « {titre} ? » |
+| qualites_titre      | varchar(255)             | Nullable — titre du bloc qualités                  |
+| qualites_points     | json                     | Nullable — liste de qualités affichées sous le texte |
+| programme_description | longtext               | Nullable — intro de « Le programme en N volets »   |
+| auto_evaluation_description | longtext         | Nullable — intro du test d'auto-évaluation         |
+| admission_description | longtext               | Nullable — intro de « Comment intégrer la formation ? » |
+| admission_etapes    | json                     | Nullable — liste de `{titre, description}` ; vide : 4 étapes par défaut de la SPA |
+| admission_note      | longtext                 | Nullable — note sous les étapes d'admission        |
+| informations        | json                     | Nullable — cartes « Informations & modalités » `{icone, titre, texte, details?}`, `details` = lignes `{libelle, badge, texte}` ; vide : prochaine session, horaires, lieu |
+
+Les icônes stockées (`icone`) sont des noms d'icônes lucide, utilisées par la SPA.
 
 **Champ non mappé** : `logoFile` (`File`) — géré par VichUploader.
+
+Les champs de la page détail (de `prochaine_session` à `informations`, volets compris) ne sont pas versionnés dans `formation_history`.
 
 **Relations** :
 - `formation_user` (ManyToMany entre Formation et User — responsables)
 - `FormationStagiaire` (OneToMany, `orphanRemoval: true`) — stagiaires rattachés
+- `FormationVolet` (OneToMany, `orphanRemoval: true`, triés par `position`) — volets du programme
+
+### FormationVolet
+> Volet du programme d'une formation (un onglet de la section « Programme » de la page détail).
+
+| Champ          | Type                          | Notes                                |
+|----------------|-------------------------------|--------------------------------------|
+| id             | int unsigned (PK)             |                                      |
+| formation_id   | int unsigned (FK → Formation) | ManyToOne, `ON DELETE CASCADE`       |
+| position       | smallint unsigned             | Ordre d'affichage                    |
+| libelle_onglet | varchar(100)                  | « Design & Conception »              |
+| titre          | varchar(255)                  |                                      |
+| icone          | varchar(50)                   | Nullable — nom d'icône lucide        |
+| description    | longtext                      | Nullable                             |
+| mis_en_avant   | tinyint                       | Défaut 0 — onglet mis en avant (module IA) |
+| badge          | varchar(50)                   | Nullable — « Module Exclusif CF2M »  |
+| elements       | json                          | Liste de `{etiquette, icone, titre, description}` |
+| matieres       | json (défaut `[]`)            | Encadré « Cours généraux et matières » : liste de libellés |
+| logiciels      | json (défaut `[]`)            | Encadré « Logiciels et outils » : liste de `{nom, description}` |
+| image          | varchar(255)                  | Nullable — photo du volet (VichUploader, mapping `formation_volet_image`, `public/uploads/formation-volets/`) |
+| updated_at     | datetime                      | Nullable — mis à jour au téléversement de la photo |
 
 ### FormationStagiaire (entité pivot)
 > Rattache un `User` à une `Formation` précise. La présence d'au moins une ligne pour un utilisateur déclenche la synchronisation physique de `ROLE_STAGIAIRE` sur `User.roles` (voir `StagiaireService`). Voir `docs/architecture/proposition-gestion-stagiaires-formation.md` pour le contexte de conception.
